@@ -490,6 +490,76 @@ in View. URLs must use HTTPS, except for cluster-local service URLs under
 `svc.cluster.local`; credentials and query strings are not permitted in URLs.
 The chart does not create, proxy, or authenticate the external server itself.
 
+#### NVIDIA Attribution Job RCA
+
+Attribution is an optional, externally operated MCP server. Enable the Mosaic
+skill only after the Attribution Blueprint MCP endpoint can list failed
+Kubernetes Jobs and collect Pod logs and node syslog from the namespaces it
+serves. The server must have its own namespace-scoped read-only Kubernetes
+identity, storage for bounded evidence, and access to its rule engine and Fleet
+Web UI. Mosaic does not deploy the server, collect evidence on its behalf, or
+pass a kubeconfig or log files to it.
+
+Create a Secret named `attribution-mcp-credentials` with key `token` in the
+Mosaic namespace, using a token that the server accepts. Keep the value out of
+Helm values and chat. In the installer's values file, configure:
+
+```yaml
+modules:
+  attribution:
+    enabled: true
+externalMcpServers:
+  attribution:
+    url: https://attribution-mcp.example.internal/mcp
+    transport: streamable-http
+    secretHeaders:
+      Authorization:
+        name: attribution-mcp-credentials
+        key: token
+        prefix: "Bearer "
+    toolPolicy:
+      defaultAccess: edit
+      viewTools: [list_failed_jobs, search_runs, get_verdict, analyze_job, get_analysis]
+```
+
+The URL must be reachable **from the OpenClaw pod** and use a certificate it
+trusts. A remote HTTP IP such as the existing Fleet Web NodePort is neither
+a valid external MCP URL nor a safe substitute for this endpoint. Installers
+using a private CA must configure trusted CA certificates in OpenClaw; do
+not disable TLS verification. The server's public Fleet Verdict URL is a
+separate setting on the Attribution side, not this `/mcp` URL.
+
+The chart requires this external server, a secret-backed Bearer header and
+the five explicitly allowed View tools when `modules.attribution.enabled`
+is true. All other tools exposed by this server remain Edit-only. An external
+server named `attribution` is rejected when the module is disabled to avoid
+exposing an undocumented tool surface. `analyze_job` writes an Attribution
+diagnosis and may be expensive, although it does not change the user's Job;
+only enable View access for an approved single-tenant deployment with
+server-side rate and concurrency limits. Additional tenants require
+server-side authorization and quota review.
+
+After installation, confirm the new OpenClaw pod discovers
+`attribution__list_failed_jobs` and `attribution__analyze_job` and can
+list a known failed Job; test a fresh Job's analysis and check the returned
+Verdict URL in a browser. `search_runs` shows existing diagnoses, not a
+complete job inventory. The first Attribution MCP implementation covers
+ordinary `batch/v1` Jobs in configured namespaces; KAI PodGroups and Slurm
+analysis require separate server-side support. A demo may replay synthetic
+XID evidence; this is not proof of a real node fault.
+
+For sites upgrading from the earlier P0 patch, first reconcile the live
+Spark chart and values with the AFOA chart. In the same controlled
+cutover, remove `init-attribution-p0`, its ConfigMap mounts, and
+`ATTRIBUTION_*` environment settings from the site's Deployment spec.
+The chart's init-config removes the old persistent attribution plugin and
+installs the MCP skill when enabled, but a later site-specific P0 init
+container would reinstall the old plugin. Check that `plugins.allow` and
+`plugins.entries` no longer expose that plugin and that no duplicate
+`attribution_*` plugin tools remain before testing MCP. Do not rerun the
+old `p0/k8s/deploy.sh`, replace site-specific Helm values with chart defaults,
+or remove the old ConfigMap until the operator has a rollback plan.
+
 #### Run:ai
 
 Run:ai is included as a disabled managed MCP module. Provision a dedicated

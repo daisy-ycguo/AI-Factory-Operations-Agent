@@ -41,7 +41,7 @@ data:
   SOUL.md: |-
 {{ .Files.Get "files/openclaw-seed/workspace/SOUL.md" | indent 4 }}
   TOOLS.md: |-
-{{ .Files.Get "files/openclaw-seed/workspace/TOOLS.md" | indent 4 }}
+{{ tpl (.Files.Get "files/openclaw-seed/workspace/TOOLS.md") . | indent 4 }}
   USER.md: |-
 {{ .Files.Get "files/openclaw-seed/workspace/USER.md" | indent 4 }}
   {{- if .Values.openclaw.slack.enabled }}
@@ -107,6 +107,10 @@ data:
 {{ .Files.Get "files/openclaw-seed/extensions/slurm/openclaw.plugin.json" | indent 4 }}
   slurm.package.json: |-
 {{ .Files.Get "files/openclaw-seed/extensions/slurm/package.json" | indent 4 }}
+  {{- end }}
+  {{- if .Values.modules.attribution.enabled }}
+  attribution.SKILL.md: |-
+{{ .Files.Get "files/openclaw-seed/skills/attribution/SKILL.md" | indent 4 }}
   {{- end }}
   {{- if .Values.modules.observability.enabled }}
   observability.SKILL.md: |-

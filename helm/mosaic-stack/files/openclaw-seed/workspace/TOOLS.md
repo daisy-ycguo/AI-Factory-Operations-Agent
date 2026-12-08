@@ -17,3 +17,6 @@ Skills define how tools work. This file is for deployment-specific notes that ar
 - Local `exec` runs in OpenShell in every mode. The sandbox enforces local execution boundaries, including for scripts and shell pipelines.
 - `run_remote_ssh` operates outside the sandbox on configured hosts. View permits its read-only diagnostic argv; other remote operations require Edit.
 - For Slurm job failures, use `slurm_job_evidence` first, then inspect `sacct`/`scontrol` or mounted accounting exports and job logs when available. Do not assume an external job manager exists, and do not stop only because one evidence source is unavailable.
+{{- if .Values.modules.attribution.enabled }}
+- For failed Kubernetes Jobs in the Attribution server's allowlisted namespaces, use `attribution__list_failed_jobs` for the live job catalog and `attribution__analyze_job` for backend-collected RCA. `attribution__search_runs` lists only previously diagnosed jobs. The backend performs collection; do not upload logs or use Service `/v2` from this agent.
+{{- end }}

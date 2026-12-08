@@ -40,6 +40,38 @@
 {{- if not (has .Values.modules.slurm.backend (list "auto" "vanilla" "bcm")) -}}
 {{- fail "modules.slurm.backend must be one of: auto, vanilla, bcm" -}}
 {{- end -}}
+{{- $attribution := get .Values.externalMcpServers "attribution" -}}
+{{- if .Values.modules.attribution.enabled -}}
+{{- if not $attribution -}}
+{{- fail "modules.attribution.enabled requires externalMcpServers.attribution" -}}
+{{- end -}}
+{{- if ne (default "streamable-http" $attribution.transport) "streamable-http" -}}
+{{- fail "externalMcpServers.attribution.transport must be streamable-http" -}}
+{{- end -}}
+{{- $auth := get (default (dict) $attribution.secretHeaders) "Authorization" -}}
+{{- if or (not $auth) (ne (default "" $auth.prefix) "Bearer ") (hasKey (default (dict) $attribution.headers) "Authorization") -}}
+{{- fail "externalMcpServers.attribution requires a secret-backed Authorization header with Bearer prefix" -}}
+{{- end -}}
+{{- $policy := default (dict) $attribution.toolPolicy -}}
+{{- if ne (default "" $policy.defaultAccess) "edit" -}}
+{{- fail "externalMcpServers.attribution.toolPolicy.defaultAccess must be edit" -}}
+{{- end -}}
+{{- $tools := list "list_failed_jobs" "search_runs" "get_verdict" "analyze_job" "get_analysis" -}}
+{{- $viewTools := default (list) $policy.viewTools -}}
+{{- if ne (len $viewTools) (len $tools) -}}
+{{- fail "externalMcpServers.attribution.toolPolicy.viewTools must contain exactly the five Attribution tools" -}}
+{{- end -}}
+{{- range $tool := $tools -}}
+{{- if not (has $tool $viewTools) -}}
+{{- fail (printf "externalMcpServers.attribution.toolPolicy.viewTools is missing %s" $tool) -}}
+{{- end -}}
+{{- end -}}
+{{- else if $attribution -}}
+{{- fail "externalMcpServers.attribution requires modules.attribution.enabled=true" -}}
+{{- end -}}
+{{- if and (not .Values.modules.attribution.enabled) (has "attribution" (default (list) .Values.openclaw.bootstrapSkills)) -}}
+{{- fail "openclaw.bootstrapSkills cannot preload attribution while modules.attribution.enabled=false" -}}
+{{- end -}}
 {{- if and (hasKey .Values.openclaw "agentDisplayName") (not (kindIs "string" .Values.openclaw.agentDisplayName)) -}}
 {{- fail "openclaw.agentDisplayName must be a string" -}}
 {{- end -}}

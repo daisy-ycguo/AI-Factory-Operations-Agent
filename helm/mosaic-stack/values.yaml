@@ -42,6 +42,9 @@ modules:
     enabled: true
   execution:
     enabled: true
+  # Uses an installer-operated external MCP server; this chart does not deploy Attribution.
+  attribution:
+    enabled: false
   kubernetes:
     enabled: true
   observability:

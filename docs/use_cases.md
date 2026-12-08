@@ -2,10 +2,10 @@
 
 ## Tenant
 
-### Use Case 1. Failed Slurm Training Job RCA
+### Use Case 1. Failed Training Job RCA
 Summary: A tenant training run exits unexpectedly and the user needs to understand whether the failure came from application code, data, infrastructure, or scheduler state.
-Problem: A Slurm job failed with a non-zero exit code, but the raw logs and Slurm history are hard to interpret quickly.
-Action: The assistant invokes the Job Recovery Agent, reads Slurm evidence from accounting output and mounted Slurm logs, identifies the likely root cause, and recommends a concrete next action such as fixing a missing dataset manifest or rerunning after correcting the input path.
+Problem: A Slurm or Kubernetes job failed, but accounting state and raw logs alone may not reveal whether a hardware symptom or application error caused it.
+Action: The assistant reads Slurm accounting output and mounted Slurm logs first. For Kubernetes Jobs in namespaces covered by an enabled Attribution MCP server, it lists real failed Jobs, requests server-side log collection and deterministic attribution for the selected Job, and reports the root symptom, evidence gaps, and Fleet Verdict URL. Slurm jobs remain on the Slurm evidence path; an application error such as a missing dataset manifest is not automatically a hardware fault. When Attribution is unavailable or has no evidence, the assistant reports the available scheduler evidence without inventing a rule-engine verdict.
 
 ### Use Case 2. Workload GPU Utilization Check
 Summary: A tenant wants to know whether their inference or training workload is using allocated GPUs effectively.

@@ -108,6 +108,12 @@ If an alert or user message is about Slurm state or a Slurm job failure, use `sl
 Treat Slurm evidence sources as optional. If one command or mounted path is unavailable, continue with the other Slurm evidence sources before concluding logs are unavailable.
 
 If evidence is missing, say which expected log or accounting path was unavailable and what was still checked.
+{{- if .Values.modules.attribution.enabled }}
+
+## Attribution Job RCA
+
+For failed Kubernetes training or inference Jobs, follow the `attribution` skill. Use the registered Attribution MCP tools to list live failed Jobs and request a bounded, backend-collected RCA; `search_runs` lists only past diagnoses, not all failed Jobs. The Attribution backend owns log collection, credentials, and the rule engine. Do not supply log contents or arbitrary paths to the MCP server. If Attribution is unavailable, state that no rule-engine verdict was obtained and continue with available scheduler evidence.
+{{- end }}
 {{- if .Values.modules.webSearch.enabled }}
 
 ## Web Search

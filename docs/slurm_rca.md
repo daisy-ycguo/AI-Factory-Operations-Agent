@@ -6,6 +6,16 @@ When Slurm and Base Command Manager are enabled, `slurm_job_evidence` uses Base 
 
 Each source is optional. If `sacct` is unavailable, or if one log directory does not exist on a site, the skill continues with the remaining mounted evidence. A valid RCA should report the concrete evidence it found and explicitly name missing evidence only when that evidence is needed to explain the failure.
 
+The optional [Attribution MCP integration](installation.md#nvidia-attribution-job-rca)
+complements this workflow for Kubernetes `batch/v1` Jobs in its configured
+namespaces. `attribution__list_failed_jobs` lists actual failed Jobs;
+`attribution__search_runs` only searches previously diagnosed runs.
+`attribution__analyze_job` asks the Attribution side to collect bounded
+Pod/node evidence and run its rule engine. It does not analyze Slurm jobs
+in the initial release or replace `slurm_job_evidence`. Report missing
+syslog and other evidence explicitly; a downstream NCCL error alone
+does not establish an XID hardware cause.
+
 Default evidence candidates:
 
 - `/var/log`

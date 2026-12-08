@@ -143,6 +143,7 @@ spec:
               mkdir -p /home/node/.openclaw/workspace/skills /run/openclaw-tmp/runtime
               chmod 700 /run/openclaw-tmp/runtime
               rm -rf /home/node/.openclaw/extensions/automation-guard \
+                /home/node/.openclaw/extensions/attribution \
                 /home/node/.openclaw/extensions/bcm \
                 /home/node/.openclaw/extensions/dcgm \
                 /home/node/.openclaw/extensions/diagnostic-agent \
@@ -159,6 +160,7 @@ spec:
                 /home/node/.openclaw/workspace/skills/hardware-agent \
                 /home/node/.openclaw/workspace/skills/iraop \
                 /home/node/.openclaw/workspace/skills/observability \
+                /home/node/.openclaw/workspace/skills/attribution \
                 /home/node/.openclaw/workspace/skills/slurm
               rm -f /home/node/.openclaw/extensions/automation-context.ts \
                 /home/node/.openclaw/extensions/diagnostic-policy.ts \
@@ -254,6 +256,10 @@ spec:
               cp /seed/slurm.index.ts /home/node/.openclaw/extensions/slurm/index.ts
               cp /seed/slurm.openclaw.plugin.json /home/node/.openclaw/extensions/slurm/openclaw.plugin.json
               cp /seed/slurm.package.json /home/node/.openclaw/extensions/slurm/package.json
+              {{- end }}
+              {{- if .Values.modules.attribution.enabled }}
+              mkdir -p /home/node/.openclaw/workspace/skills/attribution
+              cp /seed/attribution.SKILL.md /home/node/.openclaw/workspace/skills/attribution/SKILL.md
               {{- end }}
               {{- if .Values.modules.observability.enabled }}
               cp /seed/observability.SKILL.md /home/node/.openclaw/workspace/skills/observability/SKILL.md
